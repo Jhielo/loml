@@ -43,6 +43,24 @@
   dialog::backdrop{background:#0c0308cc}
   dialog img{max-width:100%;max-height:55vh;border-radius:4px}
   dialog button{margin:16px 5px 0;padding:6px 20px;border:0;border-radius:30px;background:#9d0f2c;color:#fff;font-size:17px}
+  #hud{left:0;right:0;text-align:center;padding:0 14px;font-size:17px}
+  #title{font-size:30px;font-style:italic;color:#fff0ec;line-height:1.2}
+  #count{opacity:.65;font-size:15px}
+  #caption{bottom:calc(96px + env(safe-area-inset-bottom))}
+  #controls{gap:7px}
+  #controls button{font-size:15px;padding:6px 12px;backdrop-filter:blur(6px)}
+  #letter{animation:rise 1.2s both}
+  #letter>*{animation:rise 1.4s both}
+  #body{animation-delay:.9s!important}
+  #greet{animation-delay:.4s!important}
+  #sign{animation-delay:1.8s!important}
+  #open{animation-delay:2.4s!important}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  dialog[open]{animation:rise .45s}
+  figure{background:#fff;padding:12px 12px 6px;box-shadow:0 8px 24px #0003;transform:rotate(-1.5deg)}
+  figcaption{font-style:italic;padding-top:6px}
+  small{display:block;font-size:15px;opacity:.6;margin-bottom:8px}
+  .heart{position:fixed;pointer-events:none;color:#ff6f86;font-size:22px;text-shadow:0 0 10px #e62745}
 </style>
 </head>
 <body>
@@ -57,11 +75,11 @@
   </article>
 </div>
 
-<div id="hud"><div id="days"></div><div id="count"></div></div>
+<div id="hud"><div id="title"></div><div id="days"></div><div id="count"></div></div>
 <div id="caption" aria-live="polite"><div id="phrase"></div><div id="lang"></div></div>
 <div id="petals"></div>
 <dialog id="box"><div id="content"></div><button id="next">Next</button><button id="close">Close</button></dialog>
-<div id="controls"><button id="shape">Change shape</button><button id="memories">Our memories</button><button id="surprise">One more thing</button><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
+<div id="controls"><button id="memories">Our memories</button><button id="surprise">One more thing</button><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
 
 <!-- MUSIC PLACEHOLDER: put your song next to this file and name it our-song.mp3 -->
 <audio id="music" src="our-song.mp3" loop preload="auto"></audio>
@@ -141,6 +159,7 @@ function add(pos, tan, color, delay, green) {
            w: P.length % PHRASES.length, q: Math.random(), seed: rnd(6.28), sx:0, sy:0 });
 }
 
+const petals = [];
 // One petal: u runs from base to tip, v from edge to edge
 function petal(i, n) {
   const t = i / (n - 1);                 // 0 = heart of the rose, 1 = outermost
@@ -156,6 +175,11 @@ function petal(i, n) {
     const y = H * Math.pow(tip, 1.7) - curl * .24 + .03 * Math.sin(v * 7 + i) * tip;
     return [r * Math.cos(a), y, r * Math.sin(a)];
   };
+  const edge = [];
+  for (let j = 0; j <= 10; j++) edge.push(point(j / 10, -1));
+  for (let j = -6; j <= 6; j++) edge.push(point(1, j / 6));
+  for (let j = 10; j >= 0; j--) edge.push(point(j / 10, 1));
+  petals.push({ edge, t, delay: .6 + t * 2.2 });
   const emit = (u, v, color) =>
     add(point(u, v), point(u, v + .08), color, .6 + t * 2.2 + rnd(.8));
   const fill = Math.floor((60 + 190 * t) * (small ? .7 : 1));
@@ -185,33 +209,8 @@ for (let k = 0; k < 420; k++) {
   }
 });
 
-/* ========== OTHER SHAPES ========== */
 const startDay = new Date(CONFIG.startDate + "T00:00");
 const years = Math.max(1, Math.round((Date.now() - startDay) / 315576e5));
-function textPoints(text) {
-  const c = document.createElement("canvas"); c.width = 600; c.height = 240;
-  const t = c.getContext("2d");
-  t.font = "bold 190px Georgia, serif"; t.textAlign = "center"; t.textBaseline = "middle";
-  t.fillText(text, 300, 120, 580);
-  const data = t.getImageData(0, 0, 600, 240).data, out = [];
-  for (let y = 0; y < 240; y += 2) for (let x = 0; x < 600; x += 2)
-    if (data[(y * 600 + x) * 4 + 3] > 128) out.push([(x - 300) / 240, (y - 120) / 240]);
-  return out;
-}
-const sets = [textPoints(EXTRAS.nickname), textPoints(years + " years")];
-P.forEach(p => {
-  const t = rnd(6.283), k = (Math.random() < .35 ? 1 : Math.sqrt(Math.random())) * 1.15 / 16;
-  const heart = [16 * Math.sin(t) ** 3 * k,
-    -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k];
-  p.h = [heart, ...sets.map(set => set[Math.random() * set.length | 0] || heart)];
-});
-let cur = 0, prev = 0, changed = -99, nextShape = Infinity;
-function changeShape() {
-  const now = performance.now() / 1000;
-  if (now - changed < 2.4) return;
-  prev = cur; cur = (cur + 1) % 4; changed = now;
-  nextShape = now + (cur ? 8 : 16);
-}
 
 /* ========== WORD ATLAS: each word is drawn once onto a few large sheets ========== */
 const cache = {}, FONT = "600 18px 'Cormorant Garamond', Georgia, serif";
@@ -233,7 +232,7 @@ function sprite(w, c) {
   return cache[key];
 }
 // Prepare the words while she is still reading the letter
-document.fonts.load(FONT).finally(() => P.forEach(p => { p.a = sprite(p.w, p.c); p.b = sprite(p.w, 11); if (p.green) p.r = sprite(p.w, 5); }));
+document.fonts.load(FONT, "Love ěőāạ").finally(() => P.forEach(p => { p.a = sprite(p.w, p.c); p.b = sprite(p.w, 11); }));
 
 /* ========== ANIMATION ========== */
 let W, H, dpr, S, start = 0, yaw = 0, drag = null, spin = .12, last = 0;
@@ -270,7 +269,7 @@ function frame(now) {
   ctx.fillStyle = "#0c0308";
   ctx.fillRect(0, 0, W, H);
 
-  const cx = W / 2, cy = H * .42;
+  const cx = W / 2, cy = H * .43;
   ctx.globalAlpha = Math.min(1, el / 5);
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
@@ -300,11 +299,29 @@ function frame(now) {
       buckets[p.green ? 0 : Math.max(1, Math.min(47, (d + 1.6) / 3.2 * 47 | 0))].push(p);
     }
 
-    if (time > nextShape) changeShape();
-    const k = Math.min(1, (time - changed) / 2.4), ek = k * k * (3 - 2 * k);
-    const flat = (prev ? 1 - ek : 0) + (cur ? ek : 0), sy = cy - S * .2;
+    for (const q of petals) {
+      let depth = 0;
+      const pts = q.edge.map(([x, y, z]) => {
+        const rz = x * sinY + z * cosY, d = y * .82 + rz * .57, k = F / (5 - d);
+        depth += d;
+        return [cx + (x * cosY - z * sinY) * k, cy - (y * .57 - rz * .82) * k];
+      });
+      depth = depth / q.edge.length - .25;
+      buckets[Math.max(1, Math.min(47, (depth + 1.6) / 3.2 * 47 | 0))].unshift({ pts, q });
+    }
+
     const base = S * .068 / 26.4 * dpr;       // word size
     for (const bucket of buckets) for (const p of bucket) {
+      if (p.pts) {                              // a soft velvet petal
+        const show = Math.max(0, Math.min(1, (el - p.q.delay - 2.2) / 2.5));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.beginPath();
+        for (const [x, y] of p.pts) ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.globalAlpha = .6 * show; ctx.fillStyle = `hsl(347,85%,${27 - p.q.t * 13}%)`; ctx.fill();
+        ctx.globalAlpha = .45 * show; ctx.strokeStyle = "#ff7d92"; ctx.lineWidth = 1.2; ctx.stroke();
+        continue;
+      }
       const m = Math.max(0, Math.min(1, (el - p.delay) / 3.2));
       let x = p.px, y = p.py, e = 1;
       if (m < 1) {
@@ -313,19 +330,13 @@ function frame(now) {
         x = lerp(p.sx, x, e) + Math.cos(p.seed + m * 4) * swirl + Math.sin(time * 2 + p.seed) * drift;
         y = lerp(p.sy, y, e) + Math.sin(p.seed + m * 4) * swirl * .7 + Math.cos(time * 2 + p.seed) * drift;
       }
-      if (cur || prev) {
-        const a = prev && p.h[prev - 1], b = cur && p.h[cur - 1], wave = Math.sin(k * Math.PI) * S * .35;
-        x = lerp(a ? cx + a[0] * S : x, b ? cx + b[0] * S : x, ek) + Math.cos(p.seed) * wave;
-        y = lerp(a ? sy + a[1] * S : y, b ? sy + b[1] * S : y, ek) + Math.sin(p.seed) * wave;
-      }
       const sp = m < .4 ? p.b || (p.b = sprite(p.w, 11))
-        : p.green && flat > .5 ? p.r || (p.r = sprite(p.w, 5))
         : p.a || (p.a = sprite(p.w, p.c));
-      const turn = e * (1 - flat), sc = base * (.8 + .2 * e) * (1 - .4 * flat), co = (1 + (p.co - 1) * turn) * sc, si = p.si * turn * sc;
+      const sc = base * (.8 + .2 * e), co = (1 + (p.co - 1) * e) * sc, si = p.si * e * sc;
       ctx.setTransform(co, si, -si, co, x * dpr, y * dpr);
       const shade = Math.max(.45, Math.min(1, .75 + p.d * .28));
       const twinkle = Math.sin(time * 1.7 + p.seed * 5) > .97 ? .3 : 0;
-      ctx.globalAlpha = lerp(.35 + (Math.min(1, shade + twinkle) - .35) * e, .95, flat);
+      ctx.globalAlpha = .35 + (Math.min(1, shade + twinkle) - .35) * e;
       ctx.drawImage(sp.img, sp.x, sp.y, sp.w, 30, -sp.w / 2, -15, sp.w, 30);
     }
   }
@@ -344,7 +355,7 @@ function letterRects() {
   return rects;
 }
 
-let reveal, hide;
+let reveal, hide, fade;
 $("open").onclick = () => {
   clearTimeout(hide); hidden = false;
   const rects = letterRects(), total = rects.reduce((s, r) => s + r.width, 0);
@@ -354,10 +365,14 @@ $("open").onclick = () => {
     p.sx = rnd(r.right, r.left); p.sy = rnd(r.bottom - 5, r.top + 5);
   }
   start = performance.now() / 1000; yaw = 0;
-  cur = prev = 0; nextShape = start + 20;
   $("letterWrap").classList.add("gone");
   $("letterWrap").inert = true;
-  $("music").volume = .7;
+  $("music").volume = 0;
+  clearInterval(fade);
+  fade = setInterval(() => {                  // gentle fade in
+    const m = $("music"); m.volume = Math.min(.7, m.volume + .02);
+    if (m.volume >= .7) clearInterval(fade);
+  }, 120);
   $("music").play().catch(() => {});   // silent until you add a song
   reveal = setTimeout(() => ["hud", "caption", "controls", "petals"].forEach(id => $(id).classList.add("show")), 5500);
 };
@@ -374,6 +389,9 @@ $("mute").onclick = () => {
   $("mute").textContent = m.paused ? "Play music" : "Pause music";
 };
 
+const ending = [11, 12, 13].includes(years % 100) ? "th" : ["th", "st", "nd", "rd"][years % 10] || "th";
+$("title").textContent = `Happy ${years}${ending} anniversary, ${EXTRAS.nickname}`;
+
 /* Live time together */
 function together() {
   const now = new Date(), d = new Date(startDay);
@@ -381,7 +399,7 @@ function together() {
   d.setFullYear(now.getFullYear());
   if (d > now) { y--; d.setFullYear(now.getFullYear() - 1); }
   const sec = Math.floor((now - d) / 1000), two = n => String(n).padStart(2, "0");
-  $("days").textContent = `${y} years, ${Math.floor(sec / 86400)} days, ` +
+  $("days").textContent = `Together ${y} years, ${Math.floor(sec / 86400)} days, ` +
     `${two(Math.floor(sec / 3600) % 24)}:${two(Math.floor(sec / 60) % 60)}:${two(sec % 60)}`;
 }
 together(); setInterval(together, 1000);
@@ -394,7 +412,11 @@ function open(node, next) {
   if (!$("box").open) $("box").showModal();
 }
 const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text || "" });
-const showReason = () => open(make("p", EXTRAS.reasons[reason++ % EXTRAS.reasons.length]), showReason);
+function showReason() {
+  const i = reason++ % EXTRAS.reasons.length, box = make("div");
+  box.append(make("small", `Reason ${i + 1} of ${EXTRAS.reasons.length}`), make("p", EXTRAS.reasons[i]));
+  open(box, showReason);
+}
 function showPhoto() {
   const { src, caption } = EXTRAS.photos[photo++ % EXTRAS.photos.length];
   const fig = make("figure"), img = make("img");
@@ -411,9 +433,10 @@ for (let i = 0; i < 5; i++) {
   b.onclick = showReason;
   $("petals").append(b);
 }
+$("surprise").textContent = "Surprise";
+$("memories").textContent = "Memories";
 $("memories").onclick = showPhoto;
 $("surprise").onclick = () => open(make("p", EXTRAS.surprise));
-$("shape").onclick = changeShape;
 $("next").onclick = () => advance && advance();
 $("close").onclick = () => $("box").close();
 
@@ -430,9 +453,23 @@ function caption() {
 caption(); setInterval(caption, 3200);
 
 /* Drag to turn the rose */
-cv.onpointerdown = e => { drag = e.clientX; cv.setPointerCapture(e.pointerId); };
+let downX = 0;
+cv.onpointerdown = e => { drag = downX = e.clientX; cv.setPointerCapture(e.pointerId); };
 cv.onpointermove = e => { if (drag !== null) { yaw -= (e.clientX - drag) * .008; drag = e.clientX; } };
-cv.onpointerup = cv.onpointercancel = () => drag = null;
+cv.onpointercancel = () => drag = null;
+cv.onpointerup = e => {
+  drag = null;
+  if (!start || Math.abs(e.clientX - downX) > 8) return;
+  for (let i = 0; i < 12; i++) {              // a tap sends up little hearts
+    const h = make("span", "♥"), a = Math.random() * 6.28, r = 30 + Math.random() * 80;
+    h.className = "heart";
+    h.style.left = e.clientX + "px"; h.style.top = e.clientY + "px";
+    document.body.append(h);
+    h.animate([{ transform: "scale(.4)", opacity: 1 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 90}px) scale(1.2)`, opacity: 0 }],
+      { duration: 1300 + Math.random() * 700, easing: "ease-out" }).onfinish = () => h.remove();
+  }
+};
 </script>
 </body>
 </html>
