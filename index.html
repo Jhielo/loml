@@ -48,7 +48,7 @@
 <div id="caption" aria-live="polite"><div id="phrase"></div><div id="lang"></div></div>
 <div id="controls"><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
 
-<!-- MUSIC PLACEHOLDER: our-song.mp3 -->
+<!-- MUSIC PLACEHOLDER: put your song next to this file and name it our-song.mp3 -->
 <audio id="music" src="our-song.mp3" loop preload="auto"></audio>
 
 <script>
@@ -61,51 +61,27 @@ I tried to find the words for how much you mean to me, and one language was not 
 
 Every petal is made of them, and every one of them is for you.`,
   signature: "Forever yours, Babi",
-  startDate: "2018-01-6"   // the day your story began (YYYY-MM-DD)
+  startDate: "2018-01-06"   // the day your story began (YYYY-MM-DD)
 };
 
-const PHRASES = `I love you|English
-Mahal kita|Filipino
-Gihigugma tika|Cebuano
-Ay-ayatenka|Ilocano
-Te amo|Spanish
-Je t’aime|French
-Ti amo|Italian
-Ich liebe dich|German
-Eu te amo|Portuguese
-愛してる|Japanese
-사랑해|Korean
-我爱你|Mandarin
-我愛你|Cantonese
-Я люблю тебя|Russian
-Я тебе кохаю|Ukrainian
-أحبك|Arabic
-دوستت دارم|Persian
-मुझे तुमसे प्यार है|Hindi
-আমি তোমাকে ভালোবাসি|Bengali
-நான் உன்னை காதலிக்கிறேன்|Tamil
-ฉันรักคุณ|Thai
-Yêu em|Vietnamese
-Aku cinta kamu|Indonesian
-Saya sayang awak|Malay
-Seni seviyorum|Turkish
-Σ’ αγαπώ|Greek
-Ik hou van jou|Dutch
-Jag älskar dig|Swedish
-Jeg elsker deg|Norwegian
-Jeg elsker dig|Danish
-Rakastan sinua|Finnish
-Ég elska þig|Icelandic
-Kocham cię|Polish
-Miluji tě|Czech
-Volim te|Croatian
-Szeretlek|Hungarian
-Te iubesc|Romanian
-Nakupenda|Swahili
-Ngiyakuthanda|Zulu
-Aloha wau iā ʻoe|Hawaiian
-Rwy’n dy garu di|Welsh
-Mi amas vin|Esperanto`.split("\n").map(l => l.split("|"));
+const PHRASES = `I love you|English;Mahal kita|Filipino;Gihigugma ko ikaw|Cebuano;Ay-ayaten ka|Ilocano;Palangga ta ka|Hiligaynon;Kaluguran daka|Kapampangan;Hinihigugma ko ikaw|Waray;Namomotan taka|Bikol
+Te quiero|Spanish;Je t’aime|French;Ti amo|Italian;Ich liebe dich|German;Eu amo-te|Portuguese;愛してる|Japanese;사랑해|Korean;我爱你|Mandarin;我愛你|Cantonese;吾爱侬|Shanghainese;我爱你|Hakka
+Ek is lief vir jou|Afrikaans;Të dua|Albanian;አፈቅርሻለሁ|Amharic;φιλῶ σε|Ancient Greek;أنا أحبك|Arabic;بحبك|Egyptian Arabic;كنبغيك|Moroccan Arabic;Ես քեզ սիրում եմ|Armenian;মই তোমাক ভাল পাওঁ|Assamese
+Mən səni sevirəm|Azerbaijani;Maite zaitut|Basque;Я цябе кахаю|Belarusian;Nalikutemwa|Bemba;আমি তোমাকে ভালোবাসি|Bengali;Volim te|Bosnian;Karout a ran ac’hanout|Breton;Обичам те|Bulgarian;ချစ်တယ်|Burmese
+T’estimo|Catalan;Ndimakukonda|Chichewa;My a’th kar|Cornish;Volim te|Croatian;Miluji tě|Czech;Jeg elsker dig|Danish;من دوستت دارم|Dari;Ik hou van je|Dutch;ང་ ཁྱོད་ལུ་དགའཝ་མས|Dzongkha
+Mi amas vin|Esperanto;Ma armastan sind|Estonian;Au domoni iko|Fijian;Minä rakastan sinua|Finnish;Quérote|Galician;მიყვარხარ|Georgian;Σ’ αγαπώ|Greek;Asavakkit|Greenlandic;હું તને પ્રેમ કરું છું|Gujarati
+Mwen renmen-w|Haitian Creole;Ina son ki|Hausa;אני אוהב אותך|Hebrew;मुझे तुमसे प्यार है|Hindi;Szeretlek|Hungarian;Ég elska þig|Icelandic;Ahụrụ m gị n’anya|Igbo;Aku cinta kamu|Indonesian
+Tá mé i ngrá leat|Irish;Kulo tresno kaliyan njenengan|Javanese;J’t’aime|Jèrriais;ನಾನು ನಿಮ್ಮನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ|Kannada;Мен сені сүйемін|Kazakh;បងស្រលាញ់អូន|Khmer;Ndagukunda|Kinyarwanda;Ndagukunda|Kirundi
+Ez ji te hez dikim|Kurmanji Kurdish;આંઉ તોકે પ્રેમ કંઈયા તો|Kutchi;Мен сени сүйөм|Kyrgyz;Te amo|Ladino;ຂ້ອຍຮັກເຈົ້າ|Lao;Te amo|Latin;Es tevi mīlu|Latvian;Na lingi yo|Lingala;Aš tave myliu|Lithuanian
+Nkwagala|Luganda;Ech hunn dech gär|Luxembourgish;Те сакам|Macedonian;Tiako ianao|Malagasy;Saya cintakan kamu|Malay;ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|Malayalam;Inħobbok|Maltese;Ta graih aym ort|Manx
+Aroha ana au ki a koe|Māori;माझं तुझ्यावर प्रेम आहे|Marathi;Би чамд хайртай|Mongolian;Te voglio bene assaie|Neapolitan;म तिमीलाई माया गर्छु|Nepali;Jeg elsker deg|Norwegian;ମୁଁ ତୁମକୁ ଭଲ ପାଏ|Odia;Sin jaalladha|Oromo
+تا سره مینه لرم|Pashto;دوستت دارم|Persian;Kocham cię|Polish;ਮੈਨੂੰ ਤੇਰੇ ਨਾਲ ਪਿਆਰ ਹੈ|Punjabi;Te iubesc|Romanian;Я тебя люблю|Russian;Ou te alofa ia te oe|Samoan;Deo ti amo|Sardinian;I loe ye|Scots
+Tha gaol agam ort|Scottish Gaelic;Волим те|Serbian;Ndinokuda|Shona;Ti amu|Sicilian;مونکي توسان پيار آهي|Sindhi;මම ඔයාට ආදරෙයි|Sinhala;Milujem ťa|Slovak;Ljubim te|Slovenian;Waan ku jecelahay|Somali
+خۆشم ئه‌وێیت|Sorani Kurdish;Manne datnem eahtsam|Southern Sámi;Ninakupenda|Swahili;Jag älskar dig|Swedish;Ich liebe di|Swiss German;Шуморо дӯст медорам|Tajik;நான் உன்னை காதலிக்கிறேன்|Tamil;నేను నిన్ను ప్రేమిస్తున్నాను|Telugu
+ฉันรักคุณ|Thai;ང་ཁྱེད་ལ་དགའ|Tibetan;የፍቕረኪ እየ|Tigrinya;Mi laikim yu|Tok Pisin;Ke a go rata|Tswana;Nkhukutemwa|Tumbuka;Seni seviyorum|Turkish;Men seni söýýän|Turkmen;Я тебе кохаю|Ukrainian
+مجھے تم سے محبت ہے|Urdu;Мен сени севаман|Uzbek;Yêu em|Vietnamese;Dw i’n dy garu di|Welsh;Damaa laa bëgg|Wolof;Ndiyakuthanda|Xhosa;Mo ní fẹ̀ẹ́ rẹ|Yoruba;Ngiyakuthanda|Zulu
+Aloha wau iā ʻoe|Hawaiian;Ua here vau ia ʻoe|Tahitian;ʻOku ou ʻofa atu|Tongan;Kuyayki|Quechua;Rohayhu|Guarani;ᎬᎨᏳᎢ|Cherokee;Ik hâld fan dy|Frisian;Eg elski teg|Faroese;T’aimi|Occitan
+Мин сине яратам|Tatar;Mi stima bo|Papiamento;Kuv hlub koj|Hmong;Abdi bogoh ka anjeun|Sundanese`.split(/[;\n]+/).map(l => l.split("|"));
 
 const $ = id => document.getElementById(id);
 $("greet").textContent = CONFIG.greeting;
@@ -126,7 +102,7 @@ const P = [];
 
 function add(pos, tan, color, delay, green) {
   P.push({ x:pos[0], y:pos[1], z:pos[2], tx:tan[0], ty:tan[1], tz:tan[2], c:color, delay, green,
-           w: Math.random() * PHRASES.length | 0, seed: rnd(6.28), sx:0, sy:0 });
+           w: P.length % PHRASES.length, q: Math.random(), seed: rnd(6.28), sx:0, sy:0 });
 }
 
 // One petal: u runs from base to tip, v from edge to edge
@@ -173,29 +149,40 @@ for (let k = 0; k < 420; k++) {
   }
 });
 
-/* ========== WORD SPRITES (drawn once, reused) ========== */
-const cache = {};
-function sprite(w, c) {
-  const key = w * 20 + c;
-  if (cache[key]) return cache[key];
-  const s = document.createElement("canvas"), g = s.getContext("2d");
-  const font = "600 30px 'Cormorant Garamond', Georgia, serif";
-  g.font = font;
-  s.width = Math.ceil(g.measureText(PHRASES[w][0]).width) + 8;
-  s.height = 44;
-  g.font = font; g.fillStyle = COLORS[c]; g.textBaseline = "middle";
-  g.fillText(PHRASES[w][0], 4, 22);
-  return cache[key] = s;
+/* ========== WORD ATLAS: each word is drawn once onto a few large sheets ========== */
+const cache = {}, FONT = "600 18px 'Cormorant Garamond', Georgia, serif";
+let page, g, ax, ay;
+function newPage() {
+  page = document.createElement("canvas"); page.width = page.height = 2048;
+  g = page.getContext("2d"); g.font = FONT; g.textBaseline = "middle"; ax = ay = 0;
 }
+function sprite(w, c) {
+  const key = w * 16 + c;
+  if (cache[key]) return cache[key];
+  if (!page) newPage();
+  const text = PHRASES[w][0], width = Math.min(180, Math.ceil(g.measureText(text).width) + 6);
+  if (ax + width > 2048) { ax = 0; ay += 30; }
+  if (ay + 30 > 2048) newPage();
+  g.fillStyle = COLORS[c]; g.fillText(text, ax + 3, ay + 15, width - 6);
+  cache[key] = { img: page, x: ax, y: ay, w: width };
+  ax += width;
+  return cache[key];
+}
+// Prepare the words while she is still reading the letter
+document.fonts.load(FONT).finally(() => P.forEach(p => { p.a = sprite(p.w, p.c); p.b = sprite(p.w, 11); }));
 
 /* ========== ANIMATION ========== */
 let W, H, dpr, S, start = 0, yaw = 0, drag = null, spin = .12, last = 0;
+let quality = 1, avg = .016, checked = 0, hidden = false, glow;
 function resize() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
+  dpr = Math.min(devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   cv.style.width = W + "px"; cv.style.height = H + "px";
   S = Math.min(W * .37, H * .26);
+  const gy = H * .42 - S * .2;
+  glow = ctx.createRadialGradient(W / 2, gy, 0, W / 2, gy, S * 2.1);
+  glow.addColorStop(0, "rgba(150,14,48,.4)"); glow.addColorStop(1, "rgba(150,14,48,0)");
 }
 addEventListener("resize", resize); resize();
 
@@ -204,7 +191,14 @@ const buckets = Array.from({ length: 48 }, () => []);
 
 function frame(now) {
   const time = now / 1000, dt = Math.min(.05, time - last); last = time;
+  requestAnimationFrame(frame);
+  if (hidden) return;                     // nothing to draw behind the letter
   const el = start ? time - start : 0;
+  // Slower phones automatically draw fewer words
+  if (el > 2 && dt > 0) {
+    avg += (dt - avg) * .05;
+    if (time - checked > 1) { checked = time; if (avg > .024) quality = Math.max(.5, quality - .1); }
+  }
   if (!drag) yaw += spin * dt;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -213,9 +207,7 @@ function frame(now) {
   ctx.fillRect(0, 0, W, H);
 
   const cx = W / 2, cy = H * .42;
-  const glow = ctx.createRadialGradient(cx, cy - S * .2, 0, cx, cy - S * .2, S * 2.1);
-  glow.addColorStop(0, `rgba(150,14,48,${Math.min(.4, el / 12)})`);
-  glow.addColorStop(1, "rgba(150,14,48,0)");
+  ctx.globalAlpha = Math.min(1, el / 5);
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
   ctx.fillStyle = "#ffb3c0";
@@ -228,44 +220,41 @@ function frame(now) {
   if (start) {
     const breathe = 1 + .012 * Math.sin(time * 1.4);
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-    const project = (x, y, z, green) => {
-      const rx = x * cosY - z * sinY, rz = x * sinY + z * cosY;
-      const ct = green ? .97 : .57, st = green ? .25 : .82;   // camera tilt
-      const py = y * ct - rz * st, pz = y * st + rz * ct;
-      const k = 5 / (5 - pz) * S * breathe;
-      return [cx + rx * k, cy - py * k, pz];
-    };
-
     for (const b of buckets) b.length = 0;
+    const F = 5 * S * breathe;
     for (const p of P) {
-      const a = project(p.x, p.y, p.z, p.green), b = project(p.tx, p.ty, p.tz, p.green);
-      p.px = a[0]; p.py = a[1]; p.d = a[2];
-      p.ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-      if (p.ang > Math.PI / 2) p.ang -= Math.PI;
-      if (p.ang < -Math.PI / 2) p.ang += Math.PI;
-      const i = p.green ? 0 : Math.max(1, Math.min(47, (a[2] + 1.6) / 3.2 * 47 | 0));
-      buckets[i].push(p);
+      if (p.q > quality) continue;
+      const ct = p.green ? .97 : .57, st = p.green ? .25 : .82;   // camera tilt
+      const rz = p.x * sinY + p.z * cosY, d = p.y * st + rz * ct, k = F / (5 - d);
+      p.px = cx + (p.x * cosY - p.z * sinY) * k;
+      p.py = cy - (p.y * ct - rz * st) * k;
+      const rz2 = p.tx * sinY + p.tz * cosY, k2 = F / (5 - p.ty * st - rz2 * ct);
+      let dx = cx + (p.tx * cosY - p.tz * sinY) * k2 - p.px;
+      let dy = cy - (p.ty * ct - rz2 * st) * k2 - p.py;
+      const len = (dx < 0 ? -1 : 1) * (Math.sqrt(dx * dx + dy * dy) || 1);   // keeps words upright
+      p.co = dx / len; p.si = dy / len; p.d = d;
+      buckets[p.green ? 0 : Math.max(1, Math.min(47, (d + 1.6) / 3.2 * 47 | 0))].push(p);
     }
 
-    const h = S * .068;                       // word height
+    const base = S * .068 / 26.4 * dpr;       // word size
     for (const bucket of buckets) for (const p of bucket) {
       const m = Math.max(0, Math.min(1, (el - p.delay) / 3.2));
-      const e = m < .5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2;
-      const swirl = Math.sin(m * Math.PI) * S * .55;
-      const drift = (1 - m) * Math.min(el, 1) * 8;
-      const x = lerp(p.sx, p.px, e) + Math.cos(p.seed + m * 4) * swirl + Math.sin(time * 2 + p.seed) * drift;
-      const y = lerp(p.sy, p.py, e) + Math.sin(p.seed + m * 4) * swirl * .7 + Math.cos(time * 2 + p.seed) * drift;
-      const img = sprite(p.w, m < .4 ? 11 : p.c);
-      const sc = h / 44 * lerp(.8, 1, e);
-      const ang = p.ang * e, co = Math.cos(ang) * sc * dpr, si = Math.sin(ang) * sc * dpr;
+      let x = p.px, y = p.py, e = 1;
+      if (m < 1) {
+        e = m < .5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2;
+        const swirl = Math.sin(m * Math.PI) * S * .55, drift = (1 - m) * Math.min(el, 1) * 8;
+        x = lerp(p.sx, x, e) + Math.cos(p.seed + m * 4) * swirl + Math.sin(time * 2 + p.seed) * drift;
+        y = lerp(p.sy, y, e) + Math.sin(p.seed + m * 4) * swirl * .7 + Math.cos(time * 2 + p.seed) * drift;
+      }
+      const sp = m < .4 ? p.b || (p.b = sprite(p.w, 11)) : p.a || (p.a = sprite(p.w, p.c));
+      const sc = base * (.8 + .2 * e), co = (1 + (p.co - 1) * e) * sc, si = p.si * e * sc;
       ctx.setTransform(co, si, -si, co, x * dpr, y * dpr);
       const shade = Math.max(.45, Math.min(1, .75 + p.d * .28));
       const twinkle = Math.sin(time * 1.7 + p.seed * 5) > .97 ? .3 : 0;
-      ctx.globalAlpha = lerp(.35, Math.min(1, shade + twinkle), e);
-      ctx.drawImage(img, -img.width / 2, -22);
+      ctx.globalAlpha = .35 + (Math.min(1, shade + twinkle) - .35) * e;
+      ctx.drawImage(sp.img, sp.x, sp.y, sp.w, 30, -sp.w / 2, -15, sp.w, 30);
     }
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -281,7 +270,9 @@ function letterRects() {
   return rects;
 }
 
+let reveal, hide;
 $("open").onclick = () => {
+  clearTimeout(hide); hidden = false;
   const rects = letterRects(), total = rects.reduce((s, r) => s + r.width, 0);
   for (const p of P) {
     let n = Math.random() * total, r = rects[0];
@@ -293,10 +284,11 @@ $("open").onclick = () => {
   $("letterWrap").inert = true;
   $("music").volume = .7;
   $("music").play().catch(() => {});   // silent until you add a song
-  setTimeout(() => ["hud", "caption", "controls"].forEach(id => $(id).classList.add("show")), 5500);
+  reveal = setTimeout(() => ["hud", "caption", "controls"].forEach(id => $(id).classList.add("show")), 5500);
 };
 
 $("again").onclick = () => {
+  clearTimeout(reveal); hide = setTimeout(() => hidden = true, 1000);
   $("letterWrap").classList.remove("gone");
   $("letterWrap").inert = false;
   ["hud", "caption", "controls"].forEach(id => $(id).classList.remove("show"));
