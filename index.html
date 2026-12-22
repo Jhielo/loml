@@ -30,6 +30,19 @@
   #controls{bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;justify-content:center}
   #controls.show{pointer-events:auto}
   #controls button{background:#ffffff12;color:#ffe9e4;border:1px solid #ff9bab55;border-radius:30px;padding:6px 16px;font-size:16px}
+  #controls{flex-wrap:wrap;padding:0 10px;z-index:1}
+  #caption{bottom:calc(112px + env(safe-area-inset-bottom))}
+  #petals{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 2s;z-index:1}
+  #petals.show{visibility:visible}
+  #petals button{position:absolute;top:-60px;width:36px;height:42px;border:0;pointer-events:auto;
+    border-radius:80% 10% 70% 40%;background:linear-gradient(135deg,#ff8290,#9f0b27);box-shadow:0 0 16px #e6274588;
+    animation:fall 16s linear infinite}
+  @keyframes fall{to{transform:translate(50px,calc(100vh + 120px)) rotate(400deg)}}
+  dialog{margin:auto;width:min(420px,90vw);border:0;border-radius:6px;padding:28px;text-align:center;
+    background:#fff8ee;color:#4a1424;font:22px/1.5 'Cormorant Garamond',Georgia,serif}
+  dialog::backdrop{background:#0c0308cc}
+  dialog img{max-width:100%;max-height:55vh;border-radius:4px}
+  dialog button{margin:16px 5px 0;padding:6px 20px;border:0;border-radius:30px;background:#9d0f2c;color:#fff;font-size:17px}
 </style>
 </head>
 <body>
@@ -46,7 +59,9 @@
 
 <div id="hud"><div id="days"></div><div id="count"></div></div>
 <div id="caption" aria-live="polite"><div id="phrase"></div><div id="lang"></div></div>
-<div id="controls"><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
+<div id="petals"></div>
+<dialog id="box"><div id="content"></div><button id="next">Next</button><button id="close">Close</button></dialog>
+<div id="controls"><button id="shape">Change shape</button><button id="memories">Our memories</button><button id="surprise">One more thing</button><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
 
 <!-- MUSIC PLACEHOLDER: put your song next to this file and name it our-song.mp3 -->
 <audio id="music" src="our-song.mp3" loop preload="auto"></audio>
@@ -61,7 +76,28 @@ I tried to find the words for how much you mean to me, and one language was not 
 
 Every petal is made of them, and every one of them is for you.`,
   signature: "Forever yours, Babi",
-  startDate: "2018-01-06"   // the day your story began (YYYY-MM-DD)
+  startDate: "2017-01-06"   // the day your story began (YYYY-MM-DD)
+};
+
+const EXTRAS = {
+  nickname: "Babi",
+  reasons: [                       // one for each year, edit these
+    "The way you make ordinary days feel special.",
+    "Your laugh. I would do anything to hear it.",
+    "You believe in me, even when I don’t.",
+    "How gently you care for the people you love.",
+    "You are my favorite person to talk to.",
+    "You stayed with me through the hard days.",
+    "The little things you remember about me.",
+    "With you, I can be completely myself.",
+    "Because after all these years, it’s still you."
+  ],
+  photos: [                        // put these files next to index.html
+    { src: "photo1.jpg", caption: "Where it all began" },
+    { src: "photo2.jpg", caption: "One of my favorite days" },
+    { src: "photo3.jpg", caption: "Us, today" }
+  ],
+  surprise: "Are you free on January 6? I’m taking you on a date. Dress pretty, though you always do."
 };
 
 const PHRASES = `I love you|English;Mahal kita|Filipino;Gihigugma ko ikaw|Cebuano;Ay-ayaten ka|Ilocano;Palangga ta ka|Hiligaynon;Kaluguran daka|Kapampangan;Hinihigugma ko ikaw|Waray;Namomotan taka|Bikol
@@ -149,6 +185,34 @@ for (let k = 0; k < 420; k++) {
   }
 });
 
+/* ========== OTHER SHAPES ========== */
+const startDay = new Date(CONFIG.startDate + "T00:00");
+const years = Math.max(1, Math.round((Date.now() - startDay) / 315576e5));
+function textPoints(text) {
+  const c = document.createElement("canvas"); c.width = 600; c.height = 240;
+  const t = c.getContext("2d");
+  t.font = "bold 190px Georgia, serif"; t.textAlign = "center"; t.textBaseline = "middle";
+  t.fillText(text, 300, 120, 580);
+  const data = t.getImageData(0, 0, 600, 240).data, out = [];
+  for (let y = 0; y < 240; y += 2) for (let x = 0; x < 600; x += 2)
+    if (data[(y * 600 + x) * 4 + 3] > 128) out.push([(x - 300) / 240, (y - 120) / 240]);
+  return out;
+}
+const sets = [textPoints(EXTRAS.nickname), textPoints(years + " years")];
+P.forEach(p => {
+  const t = rnd(6.283), k = (Math.random() < .35 ? 1 : Math.sqrt(Math.random())) * 1.15 / 16;
+  const heart = [16 * Math.sin(t) ** 3 * k,
+    -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k];
+  p.h = [heart, ...sets.map(set => set[Math.random() * set.length | 0] || heart)];
+});
+let cur = 0, prev = 0, changed = -99, nextShape = Infinity;
+function changeShape() {
+  const now = performance.now() / 1000;
+  if (now - changed < 2.4) return;
+  prev = cur; cur = (cur + 1) % 4; changed = now;
+  nextShape = now + (cur ? 8 : 16);
+}
+
 /* ========== WORD ATLAS: each word is drawn once onto a few large sheets ========== */
 const cache = {}, FONT = "600 18px 'Cormorant Garamond', Georgia, serif";
 let page, g, ax, ay;
@@ -169,7 +233,7 @@ function sprite(w, c) {
   return cache[key];
 }
 // Prepare the words while she is still reading the letter
-document.fonts.load(FONT).finally(() => P.forEach(p => { p.a = sprite(p.w, p.c); p.b = sprite(p.w, 11); }));
+document.fonts.load(FONT).finally(() => P.forEach(p => { p.a = sprite(p.w, p.c); p.b = sprite(p.w, 11); if (p.green) p.r = sprite(p.w, 5); }));
 
 /* ========== ANIMATION ========== */
 let W, H, dpr, S, start = 0, yaw = 0, drag = null, spin = .12, last = 0;
@@ -236,6 +300,9 @@ function frame(now) {
       buckets[p.green ? 0 : Math.max(1, Math.min(47, (d + 1.6) / 3.2 * 47 | 0))].push(p);
     }
 
+    if (time > nextShape) changeShape();
+    const k = Math.min(1, (time - changed) / 2.4), ek = k * k * (3 - 2 * k);
+    const flat = (prev ? 1 - ek : 0) + (cur ? ek : 0), sy = cy - S * .2;
     const base = S * .068 / 26.4 * dpr;       // word size
     for (const bucket of buckets) for (const p of bucket) {
       const m = Math.max(0, Math.min(1, (el - p.delay) / 3.2));
@@ -246,12 +313,19 @@ function frame(now) {
         x = lerp(p.sx, x, e) + Math.cos(p.seed + m * 4) * swirl + Math.sin(time * 2 + p.seed) * drift;
         y = lerp(p.sy, y, e) + Math.sin(p.seed + m * 4) * swirl * .7 + Math.cos(time * 2 + p.seed) * drift;
       }
-      const sp = m < .4 ? p.b || (p.b = sprite(p.w, 11)) : p.a || (p.a = sprite(p.w, p.c));
-      const sc = base * (.8 + .2 * e), co = (1 + (p.co - 1) * e) * sc, si = p.si * e * sc;
+      if (cur || prev) {
+        const a = prev && p.h[prev - 1], b = cur && p.h[cur - 1], wave = Math.sin(k * Math.PI) * S * .35;
+        x = lerp(a ? cx + a[0] * S : x, b ? cx + b[0] * S : x, ek) + Math.cos(p.seed) * wave;
+        y = lerp(a ? sy + a[1] * S : y, b ? sy + b[1] * S : y, ek) + Math.sin(p.seed) * wave;
+      }
+      const sp = m < .4 ? p.b || (p.b = sprite(p.w, 11))
+        : p.green && flat > .5 ? p.r || (p.r = sprite(p.w, 5))
+        : p.a || (p.a = sprite(p.w, p.c));
+      const turn = e * (1 - flat), sc = base * (.8 + .2 * e) * (1 - .4 * flat), co = (1 + (p.co - 1) * turn) * sc, si = p.si * turn * sc;
       ctx.setTransform(co, si, -si, co, x * dpr, y * dpr);
       const shade = Math.max(.45, Math.min(1, .75 + p.d * .28));
       const twinkle = Math.sin(time * 1.7 + p.seed * 5) > .97 ? .3 : 0;
-      ctx.globalAlpha = .35 + (Math.min(1, shade + twinkle) - .35) * e;
+      ctx.globalAlpha = lerp(.35 + (Math.min(1, shade + twinkle) - .35) * e, .95, flat);
       ctx.drawImage(sp.img, sp.x, sp.y, sp.w, 30, -sp.w / 2, -15, sp.w, 30);
     }
   }
@@ -280,24 +354,68 @@ $("open").onclick = () => {
     p.sx = rnd(r.right, r.left); p.sy = rnd(r.bottom - 5, r.top + 5);
   }
   start = performance.now() / 1000; yaw = 0;
+  cur = prev = 0; nextShape = start + 20;
   $("letterWrap").classList.add("gone");
   $("letterWrap").inert = true;
   $("music").volume = .7;
   $("music").play().catch(() => {});   // silent until you add a song
-  reveal = setTimeout(() => ["hud", "caption", "controls"].forEach(id => $(id).classList.add("show")), 5500);
+  reveal = setTimeout(() => ["hud", "caption", "controls", "petals"].forEach(id => $(id).classList.add("show")), 5500);
 };
 
 $("again").onclick = () => {
   clearTimeout(reveal); hide = setTimeout(() => hidden = true, 1000);
   $("letterWrap").classList.remove("gone");
   $("letterWrap").inert = false;
-  ["hud", "caption", "controls"].forEach(id => $(id).classList.remove("show"));
+  ["hud", "caption", "controls", "petals"].forEach(id => $(id).classList.remove("show"));
 };
 $("mute").onclick = () => {
   const m = $("music");
   m.paused ? m.play().catch(() => {}) : m.pause();
   $("mute").textContent = m.paused ? "Play music" : "Pause music";
 };
+
+/* Live time together */
+function together() {
+  const now = new Date(), d = new Date(startDay);
+  let y = now.getFullYear() - d.getFullYear();
+  d.setFullYear(now.getFullYear());
+  if (d > now) { y--; d.setFullYear(now.getFullYear() - 1); }
+  const sec = Math.floor((now - d) / 1000), two = n => String(n).padStart(2, "0");
+  $("days").textContent = `${y} years, ${Math.floor(sec / 86400)} days, ` +
+    `${two(Math.floor(sec / 3600) % 24)}:${two(Math.floor(sec / 60) % 60)}:${two(sec % 60)}`;
+}
+together(); setInterval(together, 1000);
+
+/* Pop-up for reasons, photos and the surprise */
+let advance = null, reason = 0, photo = 0;
+function open(node, next) {
+  $("content").replaceChildren(node);
+  advance = next; $("next").hidden = !next;
+  if (!$("box").open) $("box").showModal();
+}
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text || "" });
+const showReason = () => open(make("p", EXTRAS.reasons[reason++ % EXTRAS.reasons.length]), showReason);
+function showPhoto() {
+  const { src, caption } = EXTRAS.photos[photo++ % EXTRAS.photos.length];
+  const fig = make("figure"), img = make("img");
+  img.src = src; img.alt = caption;
+  img.onerror = () => img.replaceWith(make("p", `Add ${src} to show a photo here`));
+  fig.append(img, make("figcaption", caption));
+  open(fig, showPhoto);
+}
+for (let i = 0; i < 5; i++) {
+  const b = make("button");
+  b.setAttribute("aria-label", "Open a reason I love you");
+  b.style.left = 6 + i * 20 + "%";
+  b.style.animationDelay = -i * 6.7 + "s";
+  b.onclick = showReason;
+  $("petals").append(b);
+}
+$("memories").onclick = showPhoto;
+$("surprise").onclick = () => open(make("p", EXTRAS.surprise));
+$("shape").onclick = changeShape;
+$("next").onclick = () => advance && advance();
+$("close").onclick = () => $("box").close();
 
 /* Rotating caption */
 let n = 0;
