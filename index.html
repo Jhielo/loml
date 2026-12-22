@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For You, My Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#0c0308;font-family:'Cormorant Garamond',Georgia,serif;color:#ffe9e4}
+  canvas{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #letterWrap{position:fixed;inset:0;display:grid;place-items:center;padding:20px;z-index:2;
+    background:radial-gradient(circle at 50% 45%,#3a0b1c,#0c0308 70%);transition:opacity 1s}
+  #letterWrap.gone{opacity:0;pointer-events:none}
+  #letter{width:min(440px,100%);max-height:92vh;overflow:auto;padding:36px 32px;border-radius:4px;
+    background:linear-gradient(160deg,#fff8ee,#f6e3d3);color:#4a1424;font-size:20px;line-height:1.55;
+    box-shadow:0 30px 80px #000a}
+  #letter h1{font-size:30px;font-style:italic;font-weight:500;margin-bottom:12px}
+  #letter p{margin-bottom:12px;white-space:pre-line}
+  #sign{text-align:right;font-style:italic}
+  button{font-family:inherit;cursor:pointer}
+  #open{display:block;margin:20px auto 0;padding:11px 28px;font-size:19px;border:0;border-radius:40px;
+    background:#9d0f2c;color:#fff4ee;box-shadow:0 6px 20px #9d0f2c66}
+  #hud,#caption,#controls{position:fixed;opacity:0;transition:opacity 2s;pointer-events:none;text-shadow:0 1px 8px #000}
+  .show{opacity:1!important}
+  #hud{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:19px;line-height:1.4;color:#ffb9c4}
+  #caption{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;padding:0 16px}
+  #phrase{font-size:34px;font-style:italic;transition:opacity .6s}
+  #lang{font-size:17px;color:#ff9bab}
+  #controls{bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;justify-content:center}
+  #controls.show{pointer-events:auto}
+  #controls button{background:#ffffff12;color:#ffe9e4;border:1px solid #ff9bab55;border-radius:30px;padding:6px 16px;font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="letterWrap">
+  <article id="letter">
+    <h1 id="greet"></h1>
+    <p id="body"></p>
+    <p id="sign"></p>
+    <button id="open">Open my heart</button>
+  </article>
+</div>
+
+<div id="hud"><div id="days"></div><div id="count"></div></div>
+<div id="caption" aria-live="polite"><div id="phrase"></div><div id="lang"></div></div>
+<div id="controls"><button id="again">Read the letter</button><button id="mute">Pause music</button></div>
+
+<!-- MUSIC PLACEHOLDER: our-song.mp3 -->
+<audio id="music" src="our-song.mp3" loop preload="auto"></audio>
+
+<script>
+/* ========== PERSONALIZE HERE ========== */
+const CONFIG = {
+  greeting: "My Babi,",
+  letter: `Happy anniversary.
+
+I tried to find the words for how much you mean to me, and one language was not enough. So I gathered them from all over the world.
+
+Every petal is made of them, and every one of them is for you.`,
+  signature: "Forever yours, Babi",
+  startDate: "2018-01-6"   // the day your story began (YYYY-MM-DD)
+};
+
+const PHRASES = `I love you|English
+Mahal kita|Filipino
+Gihigugma tika|Cebuano
+Ay-ayatenka|Ilocano
+Te amo|Spanish
+Je t’aime|French
+Ti amo|Italian
+Ich liebe dich|German
+Eu te amo|Portuguese
+愛してる|Japanese
+사랑해|Korean
+我爱你|Mandarin
+我愛你|Cantonese
+Я люблю тебя|Russian
+Я тебе кохаю|Ukrainian
+أحبك|Arabic
+دوستت دارم|Persian
+मुझे तुमसे प्यार है|Hindi
+আমি তোমাকে ভালোবাসি|Bengali
+நான் உன்னை காதலிக்கிறேன்|Tamil
+ฉันรักคุณ|Thai
+Yêu em|Vietnamese
+Aku cinta kamu|Indonesian
+Saya sayang awak|Malay
+Seni seviyorum|Turkish
+Σ’ αγαπώ|Greek
+Ik hou van jou|Dutch
+Jag älskar dig|Swedish
+Jeg elsker deg|Norwegian
+Jeg elsker dig|Danish
+Rakastan sinua|Finnish
+Ég elska þig|Icelandic
+Kocham cię|Polish
+Miluji tě|Czech
+Volim te|Croatian
+Szeretlek|Hungarian
+Te iubesc|Romanian
+Nakupenda|Swahili
+Ngiyakuthanda|Zulu
+Aloha wau iā ʻoe|Hawaiian
+Rwy’n dy garu di|Welsh
+Mi amas vin|Esperanto`.split("\n").map(l => l.split("|"));
+
+const $ = id => document.getElementById(id);
+$("greet").textContent = CONFIG.greeting;
+$("body").textContent = CONFIG.letter;
+$("sign").textContent = CONFIG.signature;
+const days = Math.floor((Date.now() - new Date(CONFIG.startDate + "T00:00")) / 864e5);
+$("days").textContent = days > 0 ? `${days.toLocaleString()} days of loving you` : "";
+$("count").textContent = `${PHRASES.length} languages, one meaning`;
+
+/* ========== BUILD THE ROSE ========== */
+const cv = $("c"), ctx = cv.getContext("2d");
+const COLORS = ["#4a0312","#73061b","#9f0b27","#c91434","#e62745","#fa4a60","#ff8290","#ffd0d3",
+                "#1d5737","#2f8053","#63b587","#ffe9d6"];
+const small = Math.min(innerWidth, innerHeight) < 600;
+const rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
+const lerp = (a, b, t) => a + (b - a) * t;
+const P = [];
+
+function add(pos, tan, color, delay, green) {
+  P.push({ x:pos[0], y:pos[1], z:pos[2], tx:tan[0], ty:tan[1], tz:tan[2], c:color, delay, green,
+           w: Math.random() * PHRASES.length | 0, seed: rnd(6.28), sx:0, sy:0 });
+}
+
+// One petal: u runs from base to tip, v from edge to edge
+function petal(i, n) {
+  const t = i / (n - 1);                 // 0 = heart of the rose, 1 = outermost
+  const center = i * 2.39996;            // golden angle gives a natural spiral
+  const R = lerp(.14, 1.15, Math.pow(t, 1.1));
+  const H = lerp(.82, .42, t);
+  const span = lerp(2.1, .82, t);
+  const point = (u, v) => {
+    const tip = u * (1 - .24 * v * v - .05 * Math.max(0, 1 - Math.abs(v) * 5));
+    const a = center + v * span * Math.pow(Math.sin(Math.min(1, tip * .7 + .12) * Math.PI), .6);
+    const curl = t * t * Math.pow(tip, 5);
+    const r = (R * Math.pow(Math.sin(tip * Math.PI / 2), .75) + curl * .2) * (1 + .07 * v);
+    const y = H * Math.pow(tip, 1.7) - curl * .24 + .03 * Math.sin(v * 7 + i) * tip;
+    return [r * Math.cos(a), y, r * Math.sin(a)];
+  };
+  const emit = (u, v, color) =>
+    add(point(u, v), point(u, v + .08), color, .6 + t * 2.2 + rnd(.8));
+  const fill = Math.floor((60 + 190 * t) * (small ? .7 : 1));
+  for (let k = 0; k < fill; k++) {
+    const u = Math.sqrt(rnd(1, .03)), v = rnd(1, -1);
+    emit(u, v, Math.max(0, Math.min(5, Math.floor(u * u * 4.6 + rnd(1.4)))));
+  }
+  const rim = Math.floor((30 + 55 * t) * (small ? .75 : 1));
+  for (let k = 0; k < rim; k++)
+    emit(rnd(1, .97), (k / (rim - 1)) * 2 - 1, Math.random() < .12 ? 7 : Math.random() < .5 ? 6 : 5);
+}
+for (let i = 0; i < 26; i++) petal(i, 26);
+
+// Stem
+const stemX = q => .14 * Math.sin(q * 2.8);
+for (let k = 0; k < 420; k++) {
+  const q = Math.random(), a = rnd(6.28), x = stemX(q) + .04 * Math.cos(a), y = -.05 - 2.1 * q, z = .04 * Math.sin(a);
+  add([x, y, z], [x, y + .1, z], 8 + (Math.random() * 3 | 0), .1 + (1 - q), true);
+}
+// Two leaves
+[[.45, 1], [.65, -1]].forEach(([q, side]) => {
+  for (let k = 0; k < 300; k++) {
+    const u = Math.random(), v = k < 60 ? 0 : rnd(1, -1);
+    const x = stemX(q) + side * u * .8, y = -.05 - 2.1 * q + u * .5 - u * u * .25;
+    const z = v * .24 * Math.sin(Math.PI * Math.pow(u, .8));
+    add([x, y, z], [x + side * .1, y + .03, z], k < 60 ? 10 : 8 + (Math.random() * 2 | 0), .9 + u * .6, true);
+  }
+});
+
+/* ========== WORD SPRITES (drawn once, reused) ========== */
+const cache = {};
+function sprite(w, c) {
+  const key = w * 20 + c;
+  if (cache[key]) return cache[key];
+  const s = document.createElement("canvas"), g = s.getContext("2d");
+  const font = "600 30px 'Cormorant Garamond', Georgia, serif";
+  g.font = font;
+  s.width = Math.ceil(g.measureText(PHRASES[w][0]).width) + 8;
+  s.height = 44;
+  g.font = font; g.fillStyle = COLORS[c]; g.textBaseline = "middle";
+  g.fillText(PHRASES[w][0], 4, 22);
+  return cache[key] = s;
+}
+
+/* ========== ANIMATION ========== */
+let W, H, dpr, S, start = 0, yaw = 0, drag = null, spin = .12, last = 0;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  S = Math.min(W * .37, H * .26);
+}
+addEventListener("resize", resize); resize();
+
+const dust = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(.03, .008), r: rnd(1.8, .4), p: rnd(6.28) }));
+const buckets = Array.from({ length: 48 }, () => []);
+
+function frame(now) {
+  const time = now / 1000, dt = Math.min(.05, time - last); last = time;
+  const el = start ? time - start : 0;
+  if (!drag) yaw += spin * dt;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#0c0308";
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H * .42;
+  const glow = ctx.createRadialGradient(cx, cy - S * .2, 0, cx, cy - S * .2, S * 2.1);
+  glow.addColorStop(0, `rgba(150,14,48,${Math.min(.4, el / 12)})`);
+  glow.addColorStop(1, "rgba(150,14,48,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#ffb3c0";
+  for (const d of dust) {
+    d.y -= d.v * dt; if (d.y < 0) d.y = 1;
+    ctx.globalAlpha = .25 + .25 * Math.sin(time * 2 + d.p);
+    ctx.beginPath(); ctx.arc(d.x * W + Math.sin(time * .5 + d.p) * 12, d.y * H, d.r, 0, 6.29); ctx.fill();
+  }
+
+  if (start) {
+    const breathe = 1 + .012 * Math.sin(time * 1.4);
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const project = (x, y, z, green) => {
+      const rx = x * cosY - z * sinY, rz = x * sinY + z * cosY;
+      const ct = green ? .97 : .57, st = green ? .25 : .82;   // camera tilt
+      const py = y * ct - rz * st, pz = y * st + rz * ct;
+      const k = 5 / (5 - pz) * S * breathe;
+      return [cx + rx * k, cy - py * k, pz];
+    };
+
+    for (const b of buckets) b.length = 0;
+    for (const p of P) {
+      const a = project(p.x, p.y, p.z, p.green), b = project(p.tx, p.ty, p.tz, p.green);
+      p.px = a[0]; p.py = a[1]; p.d = a[2];
+      p.ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (p.ang > Math.PI / 2) p.ang -= Math.PI;
+      if (p.ang < -Math.PI / 2) p.ang += Math.PI;
+      const i = p.green ? 0 : Math.max(1, Math.min(47, (a[2] + 1.6) / 3.2 * 47 | 0));
+      buckets[i].push(p);
+    }
+
+    const h = S * .068;                       // word height
+    for (const bucket of buckets) for (const p of bucket) {
+      const m = Math.max(0, Math.min(1, (el - p.delay) / 3.2));
+      const e = m < .5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2;
+      const swirl = Math.sin(m * Math.PI) * S * .55;
+      const drift = (1 - m) * Math.min(el, 1) * 8;
+      const x = lerp(p.sx, p.px, e) + Math.cos(p.seed + m * 4) * swirl + Math.sin(time * 2 + p.seed) * drift;
+      const y = lerp(p.sy, p.py, e) + Math.sin(p.seed + m * 4) * swirl * .7 + Math.cos(time * 2 + p.seed) * drift;
+      const img = sprite(p.w, m < .4 ? 11 : p.c);
+      const sc = h / 44 * lerp(.8, 1, e);
+      const ang = p.ang * e, co = Math.cos(ang) * sc * dpr, si = Math.sin(ang) * sc * dpr;
+      ctx.setTransform(co, si, -si, co, x * dpr, y * dpr);
+      const shade = Math.max(.45, Math.min(1, .75 + p.d * .28));
+      const twinkle = Math.sin(time * 1.7 + p.seed * 5) > .97 ? .3 : 0;
+      ctx.globalAlpha = lerp(.35, Math.min(1, shade + twinkle), e);
+      ctx.drawImage(img, -img.width / 2, -22);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ========== LETTER → PARTICLES ========== */
+function letterRects() {
+  const rects = [], walker = document.createTreeWalker($("letter"), NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const range = document.createRange(); range.selectNodeContents(node);
+    for (const r of range.getClientRects())
+      if (r.width > 4 && r.bottom > 0 && r.top < H) rects.push(r);
+  }
+  return rects;
+}
+
+$("open").onclick = () => {
+  const rects = letterRects(), total = rects.reduce((s, r) => s + r.width, 0);
+  for (const p of P) {
+    let n = Math.random() * total, r = rects[0];
+    for (const q of rects) { r = q; if ((n -= q.width) <= 0) break; }
+    p.sx = rnd(r.right, r.left); p.sy = rnd(r.bottom - 5, r.top + 5);
+  }
+  start = performance.now() / 1000; yaw = 0;
+  $("letterWrap").classList.add("gone");
+  $("letterWrap").inert = true;
+  $("music").volume = .7;
+  $("music").play().catch(() => {});   // silent until you add a song
+  setTimeout(() => ["hud", "caption", "controls"].forEach(id => $(id).classList.add("show")), 5500);
+};
+
+$("again").onclick = () => {
+  $("letterWrap").classList.remove("gone");
+  $("letterWrap").inert = false;
+  ["hud", "caption", "controls"].forEach(id => $(id).classList.remove("show"));
+};
+$("mute").onclick = () => {
+  const m = $("music");
+  m.paused ? m.play().catch(() => {}) : m.pause();
+  $("mute").textContent = m.paused ? "Play music" : "Pause music";
+};
+
+/* Rotating caption */
+let n = 0;
+function caption() {
+  $("phrase").style.opacity = 0;
+  setTimeout(() => {
+    const [text, lang] = PHRASES[n++ % PHRASES.length];
+    $("phrase").textContent = text; $("lang").textContent = lang;
+    $("phrase").style.opacity = 1;
+  }, 600);
+}
+caption(); setInterval(caption, 3200);
+
+/* Drag to turn the rose */
+cv.onpointerdown = e => { drag = e.clientX; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (drag !== null) { yaw -= (e.clientX - drag) * .008; drag = e.clientX; } };
+cv.onpointerup = cv.onpointercancel = () => drag = null;
+</script>
+</body>
+</html>
